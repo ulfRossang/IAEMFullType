@@ -99,17 +99,64 @@ class PageMassutskick extends HTMLElement {
                   <label class="${LABEL}">Meddelande ${REQ}</label>
                   <div class="border border-gray-300 rounded-md overflow-hidden">
                     <!-- Toolbar -->
-                    <div class="flex items-center gap-1 px-2 py-1 border-b border-gray-200 bg-gray-50">
-                      <button type="button" data-cmd="justifyRight"  class="${BTN_SMALL} !rounded !px-2 !py-0.5 font-bold">R</button>
-                      <button type="button" data-cmd="insertUnorderedList" class="${BTN_SMALL} !rounded !px-2 !py-0.5">≡</button>
-                      <button type="button" data-cmd="bold"          class="${BTN_SMALL} !rounded !px-2 !py-0.5 font-bold">F</button>
-                      <button type="button" data-cmd="formatBlock"   class="${BTN_SMALL} !rounded !px-2 !py-0.5 font-mono">&lt;/&gt;</button>
-                      <button type="button" id="btn-emoji"           class="${BTN_SMALL} !rounded !px-2 !py-0.5">👁</button>
+                    <div class="flex flex-wrap items-center gap-1 px-2 py-1.5 border-b border-gray-200 bg-gray-50">
+
+                      <!-- Font family -->
+                      <select id="tb-font" class="text-xs border border-gray-300 rounded px-1 py-0.5 bg-white focus:outline-none cursor-pointer">
+                        <option value="inherit">Standard</option>
+                        <option value="Arial, sans-serif">Arial</option>
+                        <option value="Georgia, serif">Georgia</option>
+                        <option value="'Times New Roman', serif">Times New Roman</option>
+                        <option value="'Courier New', monospace">Courier New</option>
+                        <option value="Verdana, sans-serif">Verdana</option>
+                      </select>
+
+                      <!-- Font size -->
+                      <select id="tb-size" class="text-xs border border-gray-300 rounded px-1 py-0.5 bg-white focus:outline-none cursor-pointer w-16">
+                        <option value="">Storlek</option>
+                        <option value="10px">10</option>
+                        <option value="12px">12</option>
+                        <option value="14px" selected>14</option>
+                        <option value="16px">16</option>
+                        <option value="18px">18</option>
+                        <option value="20px">20</option>
+                        <option value="24px">24</option>
+                        <option value="32px">32</option>
+                      </select>
+
+                      <span class="text-gray-300 mx-0.5">|</span>
+
+                      <!-- Headings -->
+                      <button type="button" data-block="h1" class="${BTN_SMALL} !rounded !px-2 !py-0.5 font-bold">H1</button>
+                      <button type="button" data-block="h2" class="${BTN_SMALL} !rounded !px-2 !py-0.5 font-bold">H2</button>
+                      <button type="button" data-block="h3" class="${BTN_SMALL} !rounded !px-2 !py-0.5 font-bold">H3</button>
+                      <button type="button" data-block="p"  class="${BTN_SMALL} !rounded !px-2 !py-0.5">¶</button>
+
+                      <span class="text-gray-300 mx-0.5">|</span>
+
+                      <!-- Inline formatting -->
+                      <button type="button" data-cmd="bold"      class="${BTN_SMALL} !rounded !px-2 !py-0.5 font-bold">B</button>
+                      <button type="button" data-cmd="italic"    class="${BTN_SMALL} !rounded !px-2 !py-0.5 italic">I</button>
+                      <button type="button" data-cmd="underline" class="${BTN_SMALL} !rounded !px-2 !py-0.5 underline">U</button>
+
+                      <span class="text-gray-300 mx-0.5">|</span>
+
+                      <!-- Alignment -->
+                      <button type="button" data-cmd="justifyLeft"   class="${BTN_SMALL} !rounded !px-2 !py-0.5" title="Vänster">⬅</button>
+                      <button type="button" data-cmd="justifyCenter" class="${BTN_SMALL} !rounded !px-2 !py-0.5" title="Centrera">↔</button>
+                      <button type="button" data-cmd="justifyRight"  class="${BTN_SMALL} !rounded !px-2 !py-0.5" title="Höger">➡</button>
+
+                      <span class="text-gray-300 mx-0.5">|</span>
+
+                      <!-- Lists -->
+                      <button type="button" data-cmd="insertUnorderedList" class="${BTN_SMALL} !rounded !px-2 !py-0.5" title="Punktlista">≡</button>
+                      <button type="button" data-cmd="insertOrderedList"   class="${BTN_SMALL} !rounded !px-2 !py-0.5" title="Numrerad lista">1.</button>
+
                     </div>
                     <!-- Editable area -->
                     <div id="f-meddelande"
                          contenteditable="true"
-                         class="min-h-[120px] px-3 py-2 text-sm text-gray-700 focus:outline-none"
+                         class="min-h-[160px] px-3 py-2 text-sm text-gray-700 focus:outline-none"
                          data-placeholder="Meddelandetext... Använd DYN1–DYN5 för dynamiska variabler."></div>
                   </div>
                 </div>
@@ -171,30 +218,54 @@ class PageMassutskick extends HTMLElement {
   }
 
   private init() {
-    // Toolbar buttons
+    const editor = () => this.querySelector('#f-meddelande') as HTMLElement;
+
+    // Simple toolbar buttons (execCommand)
     this.querySelectorAll<HTMLButtonElement>('button[data-cmd]').forEach(btn => {
       btn.addEventListener('mousedown', (e) => {
         e.preventDefault();
-        const cmd = btn.dataset['cmd']!;
-        if (cmd === 'formatBlock') {
-          document.execCommand('formatBlock', false, 'pre');
-        } else {
-          document.execCommand(cmd, false);
-        }
-        (this.querySelector('#f-meddelande') as HTMLElement).focus();
+        document.execCommand(btn.dataset['cmd']!, false);
+        editor().focus();
       });
     });
 
-    // Placeholder behaviour for contenteditable
-    const editor = this.querySelector('#f-meddelande') as HTMLElement;
-    const updatePlaceholder = () => {
-      if (editor.textContent?.trim() === '') {
-        editor.classList.add('empty');
-      } else {
-        editor.classList.remove('empty');
+    // Heading / block format buttons
+    this.querySelectorAll<HTMLButtonElement>('button[data-block]').forEach(btn => {
+      btn.addEventListener('mousedown', (e) => {
+        e.preventDefault();
+        document.execCommand('formatBlock', false, btn.dataset['block']!);
+        editor().focus();
+      });
+    });
+
+    // Font family
+    this.querySelector<HTMLSelectElement>('#tb-font')!.addEventListener('change', (e) => {
+      const font = (e.target as HTMLSelectElement).value;
+      document.execCommand('fontName', false, font);
+      editor().focus();
+    });
+
+    // Font size — wrap selection in a <span> with explicit font-size
+    this.querySelector<HTMLSelectElement>('#tb-size')!.addEventListener('change', (e) => {
+      const size = (e.target as HTMLSelectElement).value;
+      if (!size) return;
+      const sel = window.getSelection();
+      if (sel && sel.rangeCount > 0 && !sel.isCollapsed) {
+        const range = sel.getRangeAt(0);
+        const span = document.createElement('span');
+        span.style.fontSize = size;
+        range.surroundContents(span);
+        sel.removeAllRanges();
       }
+      editor().focus();
+    });
+
+    // Placeholder behaviour for contenteditable
+    const updatePlaceholder = () => {
+      const el = editor();
+      el.classList.toggle('empty', !el.textContent?.trim());
     };
-    editor.addEventListener('input', updatePlaceholder);
+    editor().addEventListener('input', updatePlaceholder);
     updatePlaceholder();
 
     // Ny
