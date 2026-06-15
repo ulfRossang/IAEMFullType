@@ -114,6 +114,12 @@ class PageMassutskick extends HTMLElement {
                   </div>
                 </div>
 
+                <!-- Bilagor list (visas under Meddelande) -->
+                <div id="bilagor-list" class="space-y-1"></div>
+
+                <!-- Hidden file input -->
+                <input type="file" id="f-bilaga-input" class="hidden" multiple />
+
                 <!-- Status message -->
                 <div id="save-msg" class="hidden text-green-700 text-sm font-medium"></div>
 
@@ -247,9 +253,16 @@ class PageMassutskick extends HTMLElement {
       }
     });
 
-    // Bilagelänkar (placeholder)
+    // Bilagelänkar — öppnar filväljare
     this.querySelector('#btn-bilagor')!.addEventListener('click', () => {
-      alert('Bilagelänkar – inte implementerat');
+      (this.querySelector('#f-bilaga-input') as HTMLInputElement).click();
+    });
+
+    (this.querySelector('#f-bilaga-input') as HTMLInputElement).addEventListener('change', (e) => {
+      const files = (e.target as HTMLInputElement).files;
+      if (!files) return;
+      Array.from(files).forEach(file => this.addBilaga(file));
+      (e.target as HTMLInputElement).value = '';
     });
   }
 
@@ -265,6 +278,23 @@ class PageMassutskick extends HTMLElement {
     };
   }
 
+  private addBilaga(file: File) {
+    const url = URL.createObjectURL(file);
+    const list = this.querySelector('#bilagor-list')!;
+    const row = document.createElement('div');
+    row.className = 'flex items-center gap-2 px-3 py-1.5 bg-gray-50 border border-gray-200 rounded text-sm text-gray-700';
+    row.innerHTML = `
+      <span class="text-gray-400">📎</span>
+      <a href="${url}" target="_blank" class="flex-1 text-[#0066b3] hover:underline cursor-pointer">${file.name}</a>
+      <button type="button" class="text-gray-400 hover:text-red-500 text-xs leading-none" title="Ta bort">✕</button>
+    `;
+    row.querySelector('button')!.addEventListener('click', () => {
+      URL.revokeObjectURL(url);
+      row.remove();
+    });
+    list.appendChild(row);
+  }
+
   private clearForm() {
     (this.querySelector('#f-land')      as HTMLSelectElement).value = '';
     (this.querySelector('#f-meddid')    as HTMLInputElement).value  = '';
@@ -276,6 +306,7 @@ class PageMassutskick extends HTMLElement {
     const editor = this.querySelector('#f-meddelande') as HTMLElement;
     editor.innerText = '';
     editor.classList.add('empty');
+    this.querySelector('#bilagor-list')!.innerHTML = '';
   }
 
   private fillForm(u: MassutskickItem) {
