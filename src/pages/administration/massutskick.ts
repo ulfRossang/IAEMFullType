@@ -32,31 +32,6 @@ class PageMassutskick extends HTMLElement {
         <div class="flex gap-4 items-start">
           <div class="flex-1 space-y-4">
 
-            <!-- List panel -->
-            <div class="${PANEL}">
-              <div class="px-4 pt-4 pb-1">
-                <div class="flex items-center justify-between">
-                  <h2 class="text-[#1565c0] font-bold text-base">Massutskick</h2>
-                </div>
-                <div class="mt-3 border-t border-gray-100"></div>
-              </div>
-              <div class="px-4 pb-4 pt-3">
-                <table class="hb-table">
-                  <thead>
-                    <tr>
-                      <th>Utskicksdatum</th>
-                      <th>Avsändare</th>
-                      <th>Medd-ID</th>
-                      <th>Land</th>
-                      <th>Ämne</th>
-                      <th>Status</th>
-                    </tr>
-                  </thead>
-                  <tbody id="utskick-tbody"></tbody>
-                </table>
-              </div>
-            </div>
-
             <!-- Meddelandeinnehåll panel -->
             <div class="${PANEL}">
               <div class="px-4 pt-4 pb-1">
@@ -153,6 +128,31 @@ class PageMassutskick extends HTMLElement {
                   </div>
                 </div>
 
+              </div>
+            </div>
+
+            <!-- List panel -->
+            <div class="${PANEL}">
+              <div class="px-4 pt-4 pb-1">
+                <div class="flex items-center justify-between">
+                  <h2 class="text-[#1565c0] font-bold text-base">Massutskick</h2>
+                </div>
+                <div class="mt-3 border-t border-gray-100"></div>
+              </div>
+              <div class="px-4 pb-4 pt-3">
+                <table class="hb-table">
+                  <thead>
+                    <tr>
+                      <th>Utskicksdatum</th>
+                      <th>Avsändare</th>
+                      <th>Medd-ID</th>
+                      <th>Land</th>
+                      <th>Ämne</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="utskick-tbody"></tbody>
+                </table>
               </div>
             </div>
 
